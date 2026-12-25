@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {createApp} from './app.js';
+
+test('ZiggZagg HTTP contract', async t => {
+  const rows = [];
+  const store = {mode:'test', ready(){}, save(row){rows.push(row)}};
+  const server = createApp(store).listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(() => server.close());
+  const get = (path,options) => fetch('http://127.0.0.1:'+server.address().port+path,options);
+  const post = (body,type='application/json') => get('/api/tickets',{method:'POST',headers:{'Content-Type':type},body});
+  assert.match(await (await get('/')).text(),/Zigg<span>Zagg/);
+  assert.equal((await get('/form.js')).status,200);
+  assert.equal((await get('/ready')).status,200);
+  assert.equal((await get('/.env')).status,404);
+  assert.equal((await get('/api/tickets')).status,405);
+  assert.equal((await post('bad')).status,400);
+  assert.equal((await post('{}','text/plain')).status,415);
+  assert.equal((await post('null')).status,422);
+  assert.equal((await post('x'.repeat(9000))).status,413);
+  assert.equal(rows.length,0);
+  const data = {email:'test@example.com',subject:'Test',message:"Can't load"};
+  const response = await post(JSON.stringify(data));
+  assert.equal(response.status,201);
+  const receipt = await response.json();
+  assert.match(receipt.id,/^[a-f0-9-]{36}$/);
+  assert.deepEqual(rows,[{...data,id:receipt.id}]);
+  assert.deepEqual(Object.keys(receipt),['id','mode']);
+  store.ready = store.save = () => {throw Error('database secret')};
+  assert.equal((await get('/ready')).status,503);
+  assert.equal((await get('/health')).status,200);
+  const failure = await post(JSON.stringify(data));
+  assert.equal(failure.status,503);
+  assert.doesNotMatch(await failure.text(),/secret/);
+});

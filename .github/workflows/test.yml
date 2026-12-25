@@ -1,0 +1,40 @@
+name: API tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+          MYSQL_DATABASE: zz_lab
+          MYSQL_USER: zz_api
+          MYSQL_PASSWORD: ephemeral-ci-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=5s --health-timeout=3s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Write a sample ticket to the disposable MySQL service
+        env:
+          DB_PASSWORD: ephemeral-ci-only
+        run: |
+          export MYSQL_PWD="$DB_PASSWORD"
+          mysql -h 127.0.0.1 -u zz_api zz_lab < deploy/schema.sql
+          node server.js &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/ready
+          curl -fsS http://127.0.0.1:3000/api/tickets -H 'Content-Type: application/json' -d '{"email":"test@example.com","subject":"CI","message":"test"}'
+          test "$(mysql -h 127.0.0.1 -u zz_api -Nse 'SELECT COUNT(*) FROM zz_lab.tickets')" = 1

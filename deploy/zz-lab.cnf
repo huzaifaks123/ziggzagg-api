@@ -1,0 +1,7 @@
+# Optional for a dedicated low-traffic lab with MySQL 8
+[mysqld]
+bind-address=127.0.0.1
+innodb_buffer_pool_size=64M
+max_connections=10
+table_open_cache=128
+performance_schema=OFF

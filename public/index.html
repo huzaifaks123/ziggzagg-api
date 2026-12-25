@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support | ZiggZagg Technologies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 10% 10%,#123350,transparent 55%),#0f172a;color:#f8fafc;font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:5vh 5%}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:22px 0}
+header{border-bottom:1px solid #334155;font-weight:700;font-size:21px}
+span,small{color:#38bdf8}
+small,footer{font:13px monospace;letter-spacing:.06em}
+section{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:8%;padding:9vh 0}
+h1{font-size:clamp(42px,5vw,62px);line-height:1.06;letter-spacing:-.045em;margin:16px 0}
+p,footer{color:#a9bbcf}
+form{background:#152238;padding:28px;border:1px solid #334862;border-radius:18px}
+label{display:block;font-size:14px;font-weight:600}
+input,textarea,button{width:100%;font:inherit;padding:12px;border:1px solid #415673;border-radius:8px;background:#0f172a;color:white;margin:6px 0 16px;outline-color:#38bdf8}
+textarea{resize:vertical}
+button{margin:0;background:#38bdf8;color:#082136;font-weight:700;cursor:pointer}
+button:hover{background:#7dd3fc}
+button:disabled{opacity:.6}
+output{display:block;overflow-wrap:anywhere;color:#b9e7ff}
+output:not(:empty){margin-top:16px}
+footer{border-top:1px solid #334155}
+@media(max-width:740px){section{display:block;padding:30px 0}form{margin-top:28px}}
+</style>
+<main>
+<header><div>Zigg<span>Zagg</span> Technologies</div><small id="status">Checking API…</small></header>
+<section>
+<div><small>01 / SUPPORT LAB</small><h1>Report an<br>issue<span>.</span></h1>
+<p>Describe what you expected and what happened. You’ll get a ticket ID to confirm your submission.</p>
+<p>Practice only. Use sample data and leave out passwords, keys and personal details. No email will be sent.</p></div>
+<form>
+<label>Email<input type="email" name="email" maxlength="254" placeholder="test@example.com" required></label>
+<label>Subject<input name="subject" maxlength="120" placeholder="Dashboard won’t load" required></label>
+<label>Message<textarea name="message" rows="4" maxlength="1500" required></textarea></label>
+<button>Submit ticket →</button><output aria-live="polite"></output>
+</form>
+</section>
+<footer>DevOps Lab / Huzaifa Ansari <span>API v1.0.0</span></footer>
+</main>
+<script src="/form.js"></script>
+</html>

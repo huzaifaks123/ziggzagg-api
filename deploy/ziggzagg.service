@@ -1,0 +1,20 @@
+[Unit]
+Description=ZiggZagg support API
+After=network.target mysql.service
+
+[Service]
+User=deploy
+Group=deploy
+WorkingDirectory=/var/www/ziggzagg/backend
+EnvironmentFile=/etc/ziggzagg-api.env
+ExecStart=/usr/bin/node --max-old-space-size=64 server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
