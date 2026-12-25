@@ -17,11 +17,11 @@ jobs:
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h localhost"
+          --health-cmd="mysqladmin ping --protocol=TCP -h 127.0.0.1"
           --health-interval=5s --health-timeout=3s --health-retries=20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
@@ -31,7 +31,19 @@ jobs:
           DB_PASSWORD: ephemeral-ci-only
         run: |
           export MYSQL_PWD="$DB_PASSWORD"
-          mysql -h 127.0.0.1 -u zz_api zz_lab < deploy/schema.sql
+          db=(mysql --protocol=TCP -h 127.0.0.1 --connect-timeout=3 -u zz_api zz_lab)
+          for attempt in {1..30}; do
+            if "${db[@]}" -e 'SELECT 1' >/dev/null; then
+              echo "MySQL ready on attempt $attempt"
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              echo "::error::MySQL did not accept the test query"
+              exit 1
+            fi
+            sleep 2
+          done
+          "${db[@]}" < deploy/schema.sql
           node server.js &
           pid=$!
           trap 'kill "$pid"' EXIT
