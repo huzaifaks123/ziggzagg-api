@@ -1,11 +1,27 @@
 import {createApp} from './app.js';
+import { readFileSync } from 'node:fs';
 
 async function mysqlStore() {
   const {DB_PASSWORD:password} = process.env;
   if (!password) throw Error('Set DB_PASSWORD or use npm run demo');
   const {createPool} = await import('mysql2/promise');
-  const pool = createPool({host:'127.0.0.1', user:'zz_api', password, database:'zz_lab',
-    connectionLimit:1, maxIdle:0, idleTimeout:30000, queueLimit:5, connectTimeout:3000, charset:'utf8mb4'});
+const keyPath = process.env.DB_PUBLIC_KEY_PATH;
+const serverPublicKey = keyPath
+  ? readFileSync(keyPath, 'utf8')
+  : undefined;
+  const pool = createPool({
+  host: '127.0.0.1',
+  user: 'zz_api',
+  password,
+  database: 'zz_lab',
+  serverPublicKey,
+  connectionLimit: 1,
+  maxIdle: 0,
+  idleTimeout: 30000,
+  queueLimit: 5,
+  connectTimeout: 3000,
+  charset: 'utf8mb4'
+});
   return {
     mode:'mysql',
     ready: () => pool.query('SELECT id FROM tickets LIMIT 1'),
